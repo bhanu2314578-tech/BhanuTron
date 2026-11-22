@@ -46,7 +46,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if "*" in settings.allowed_origins else settings.allowed_origins,
+    allow_origins=["https://bhanu-tron.vercel.app", "http://localhost:3000"] if "*" in settings.allowed_origins else settings.allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
