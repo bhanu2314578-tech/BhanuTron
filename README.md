@@ -25,9 +25,11 @@ npm install
 npm run dev
 ```
 
-Set `NEXT_PUBLIC_API_URL` to the deployed backend address for production. Keep
-backend secrets in the backend's own environment configuration; never put them
-in frontend environment variables or commit them.
+Set `NEXT_PUBLIC_API_URL` to one backend base URL for production (for example,
+`https://bhanutron.onrender.com`). Do not comma-separate URLs here; comma-
+separated frontend origins belong in the backend's `CORS_ORIGINS` setting.
+Keep backend secrets in the backend's own environment configuration; never put
+them in frontend environment variables or commit them.
 
 ## Backend setup
 
@@ -62,4 +64,5 @@ Before deployment, run `backend/supabase/schema.sql` in the Supabase SQL editor.
 It is designed to be re-run: it creates missing tables/indexes, adds `job_title`
 for profile display values, secures the vector search function, and keeps
 user-scoped RLS policies. Set the frontend's production
-`NEXT_PUBLIC_API_URL` to the deployed Render service URL.
+`NEXT_PUBLIC_API_URL` to the single deployed Render service URL, for example
+`https://bhanutron.onrender.com`.

@@ -33,7 +33,7 @@ interface GoogleSignInButtonProps {
 }
 
 export function GoogleSignInButton({
-  label = 'Continue with Google',
+  label = ' Continue with Google',
   loading = false,
   onClick,
 }: GoogleSignInButtonProps) {

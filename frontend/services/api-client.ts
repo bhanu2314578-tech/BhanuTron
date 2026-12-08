@@ -13,6 +13,11 @@ function buildApiUrl(path: string): string {
   if (!API_BASE_URL) {
     throw new Error('NEXT_PUBLIC_API_URL must be set for production');
   }
+  if (API_BASE_URL.includes(',')) {
+    throw new Error(
+      'NEXT_PUBLIC_API_URL must contain one backend URL only; use CORS_ORIGINS for multiple origins'
+    );
+  }
   return `${API_BASE_URL}${path}`;
 }
 
