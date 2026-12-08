@@ -44,16 +44,6 @@ app = FastAPI(
     ],
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[ "http://localhost:3000", "https://bhanu-tron.vercel.app"] if "*" in settings.allowed_origins else settings.allowed_origins,
-    allow_credentials=True,
-    # allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_methods=["*"],
-    # allow_headers=["Authorization", "Content-Type"],
-    allow_headers=["*"],
-)
-
 app.include_router(auth_router)
 app.include_router(chat_router)
 app.include_router(documents_router)
@@ -112,3 +102,18 @@ async def unhandled_exception_handler(request: Request, _: Exception) -> JSONRes
         status_code=500,
         content={"detail": "Internal server error"},
     )
+
+
+# Wrap the complete ASGI app so CORS headers are also added to error responses.
+api = app
+app = CORSMiddleware(
+    app=api,
+    allow_origins=(
+        ["http://localhost:3000", "https://bhanu-tron.vercel.app"]
+        if "*" in settings.allowed_origins
+        else settings.allowed_origins
+    ),
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)

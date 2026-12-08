@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from docx import Document as WordDocument
 
 from config import Settings
-from main import app
+from main import api, app
 from routers.auth import AuthUser, get_current_user
 from routers.documents import _detect_file_type
 from services.document_processor import process_document
@@ -129,10 +129,10 @@ class ApiTests(unittest.TestCase):
 
     def setUp(self) -> None:
         self.user = AuthUser(id=str(uuid4()), email="person@example.com", name="Person")
-        app.dependency_overrides[get_current_user] = lambda: self.user
+        api.dependency_overrides[get_current_user] = lambda: self.user
 
     def tearDown(self) -> None:
-        app.dependency_overrides.pop(get_current_user, None)
+        api.dependency_overrides.pop(get_current_user, None)
 
     def test_health_check_does_not_require_credentials(self) -> None:
         response = self.client.get("/health")
@@ -153,6 +153,23 @@ class ApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers["access-control-allow-origin"], origin)
+
+    def test_cors_headers_are_present_on_unhandled_errors(self) -> None:
+        def fail() -> None:
+            raise RuntimeError("test failure")
+
+        api.add_api_route("/__test__/unhandled-error", fail, methods=["GET"])
+        client = TestClient(app, raise_server_exceptions=False)
+        response = client.get(
+            "/__test__/unhandled-error",
+            headers={"Origin": "https://bhanu-tron.vercel.app"},
+        )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(
+            response.headers["access-control-allow-origin"],
+            "https://bhanu-tron.vercel.app",
+        )
 
     def test_backend_settings_load_from_backend_env_and_accept_public_anon_key(self) -> None:
         env_file = Path(Settings.model_config["env_file"])
@@ -184,11 +201,11 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(configured.allowed_origins, ["https://bhanu-tron.vercel.app"])
 
     def test_protected_route_requires_bearer_token(self) -> None:
-        override = app.dependency_overrides.pop(get_current_user)
+        override = api.dependency_overrides.pop(get_current_user)
         try:
             response = self.client.get("/api/documents")
         finally:
-            app.dependency_overrides[get_current_user] = override
+            api.dependency_overrides[get_current_user] = override
 
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.json()["detail"], "Authentication required")
